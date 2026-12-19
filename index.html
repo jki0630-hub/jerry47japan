@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>47都道府縣回憶錄地圖｜Jerry 的日本</title>
+<meta name="description" content="13 年走遍日本 47 都道府縣，一篇一篇把回憶寫回來。互動地圖：宿泊 39 縣、訪問 8 縣，回憶錄連載中。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="47都道府縣回憶錄地圖｜Jerry 的日本" />
+<meta property="og:description" content="13 年走遍日本 47 都道府縣，一篇一篇把回憶寫回來。點地圖看每一篇旅程。" />
+<meta property="og:url" content="https://jerry47japan.com/" />
+<meta name="twitter:card" content="summary" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#e8efec; --panel:#fbfcfb; --ink:#17303a; --muted:#57707a;
+    --sea1:#c9dde6; --sea2:#e2ecea; --line:#d3dfdb; --accent:#c8402a; --selected:#10262f;
+    --lv4:#1e5a68; --lv3:#93c2a6; --lv4-faded:#a8bfc2; --lv3-faded:#dde8df;
+    --coast:#f4f8f7; --chip:#eef4f1;
+    --shadow:0 10px 30px rgba(23,48,58,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d161a; --panel:#162227; --ink:#e6efec; --muted:#9db4ba;
+      --sea1:#14303d; --sea2:#1a2e33; --line:#27393f; --accent:#e86a58; --selected:#ffffff;
+      --lv4:#2f7f92; --lv3:#7fae94; --lv4-faded:#33525c; --lv3-faded:#2c4238;
+      --coast:#10222a; --chip:#1d2d33;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    line-height:1.65;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit;cursor:pointer}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 18px 56px}
+
+  /* ---------- hero / first screen ---------- */
+  .hero{display:flex;gap:18px;align-items:flex-start;justify-content:space-between}
+  .seal{
+    flex:0 0 auto;writing-mode:vertical-rl;letter-spacing:.35em;
+    font-family:"Noto Serif TC",serif;font-weight:900;font-size:1rem;
+    color:#fff;background:var(--accent);border-radius:8px;padding:14px 9px 10px;
+    box-shadow:var(--shadow);margin-top:6px;
+  }
+  h1{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(1.8rem,5.5vw,3rem);line-height:1.25;margin:0 0 8px}
+  .intro{font-size:clamp(1rem,2.6vw,1.12rem);color:var(--muted);max-width:42em;margin:0}
+  .intro strong{color:var(--ink)}
+  .progress-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:18px 0 0}
+  .progress-num{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(1.25rem,4vw,1.6rem);line-height:1.2}
+  .progress-num small{display:block;font-family:"Noto Sans TC",sans-serif;font-weight:500;font-size:.85rem;color:var(--muted)}
+  .progress-bar{flex:1 1 160px;height:10px;border-radius:999px;background:var(--chip);border:1px solid var(--line);overflow:hidden}
+  .progress-bar i{display:block;height:100%;background:var(--lv4);border-radius:999px}
+  .latest-btn{
+    display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:999px;
+    background:var(--accent);color:#fff;text-decoration:none;font-weight:900;font-size:1rem;box-shadow:var(--shadow);
+  }
+  .latest-btn:hover{opacity:.9}
+  .latest-btn .new-tag{background:#fff;color:var(--accent);border-radius:999px;padding:1px 8px;font-size:.72rem;letter-spacing:.06em}
+  .hero-legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:16px 0 0;padding:0;list-style:none;font-size:.92rem;color:var(--muted)}
+  .hero-legend li{display:flex;align-items:center;gap:8px}
+  .hero-legend .n{font-weight:700;color:var(--ink)}
+  .swatch{flex:0 0 auto;width:28px;height:20px;border:2px solid var(--coast);box-shadow:inset 0 0 0 1px var(--line);
+    border-radius:62% 38% 55% 45%/48% 60% 40% 52%}
+  .swatch.lv4{background:var(--lv4)} .swatch.lv3{background:var(--lv3)}
+  .swatch.faded{background:var(--lv4-faded)}
+  .num-badge{
+    flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;
+    display:inline-grid;place-items:center;font-size:.78rem;font-weight:900;border:2px solid #fff;
+    box-shadow:0 1px 4px rgba(23,48,58,.35);
+  }
+
+  /* ---------- map ---------- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  .mapcard{padding:14px;margin:20px auto 0;max-width:860px}
+  .regions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .regions button{
+    min-height:44px;padding:8px 10px;border-radius:999px;border:1px solid var(--line);
+    background:var(--chip);color:var(--ink);font-weight:700;font-size:.9rem;
+  }
+  .regions button[aria-pressed="true"]{background:var(--lv4);color:#fff;border-color:var(--lv4)}
+  .sea{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin:0 auto}
+  svg.map{display:block;width:100%;height:auto;touch-action:pan-y}
+  /* 縮放鈕放在地圖下方，不覆蓋聚焦後填滿畫面的縣市 */
+  .mapfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px}
+  .mapfoot .maphint{flex:1 1 220px;margin:0}
+  .zoomctl{display:flex;gap:8px;margin-left:auto}
+  .zoomctl button{
+    width:48px;height:48px;border-radius:14px;border:1px solid var(--line);
+    background:var(--panel);color:var(--ink);font-size:1.3rem;font-weight:900;line-height:1;
+    box-shadow:var(--shadow);display:grid;place-items:center;
+  }
+  .zoomctl button.reset{font-size:.8rem;width:auto;padding:0 12px}
+  .pref{cursor:pointer;outline:none}
+  .pref path.body{stroke:var(--coast);stroke-width:var(--pref-stroke,1.7);stroke-linejoin:round;transition:fill .35s ease,opacity .35s ease}
+  .pref text.label,.pref .badge{transition:opacity .35s ease}
+  /* 地區聚焦：非該區的縣淡化成海面色、隱藏縣名與徽章（同篇高亮與選取中除外） */
+  .pref.out-of-region:not(.episode-active):not(.selected) path.body{fill:var(--sea2);opacity:.45;stroke:var(--line)}
+  .pref.out-of-region:not(.episode-active):not(.selected) text.label{opacity:0}
+  .pref.out-of-region:not(.episode-active):not(.selected) .badge{opacity:0}
+  .pref:focus-visible path.body{stroke:var(--accent);stroke-width:var(--pref-stroke-focus,3)}
+  .pref path.halo{fill:none;stroke:#fff;stroke-width:var(--pref-halo,8);stroke-linejoin:round;opacity:0;pointer-events:none}
+  .pref:hover path.body,.pref:focus-visible path.body{filter:brightness(1.12)}
+  .pref.unpublished text.label{opacity:.55}
+  .pref.episode-active path.body{stroke:var(--selected);stroke-width:var(--pref-stroke-ep,3.2)}
+  .pref.selected path.halo{opacity:.95}
+  .pref.selected path.body{stroke:var(--accent);stroke-width:var(--pref-stroke-sel,3.6)}
+  .pref text.label{font-weight:700;pointer-events:none;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke-linejoin:round}
+  .pref text.label.on-dark{fill:#fff;stroke:rgba(16,42,52,.55);stroke-width:var(--label-halo,3px)}
+  .pref text.label.on-light{fill:#17303a;stroke:rgba(255,255,255,.7);stroke-width:var(--label-halo,3px)}
+  .pref .hit{fill:transparent;stroke:none}
+  .pref .badge-circle{fill:var(--accent);stroke:#fff;stroke-width:2.5;pointer-events:none}
+  .pref .badge-num{fill:#fff;pointer-events:none;text-anchor:middle;dominant-baseline:central;font-weight:900}
+  .pref .new-pill{fill:var(--accent);stroke:#fff;stroke-width:2;pointer-events:none}
+  .pref .new-text{fill:#fff;pointer-events:none;text-anchor:middle;dominant-baseline:central;font-weight:900;letter-spacing:.05em}
+  .pref .pulse-ring{fill:none;stroke:var(--accent);stroke-width:2.5;pointer-events:none;animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.9}50%{opacity:.15}}
+  @media (prefers-reduced-motion: reduce){
+    .pref .pulse-ring{animation:none;opacity:.5}
+    .pref path.body,.pref text.label,.pref .badge{transition:none}
+  }
+  @media (max-width:820px){ .decor{display:none} }
+  @media (prefers-color-scheme: dark){
+    .pref text.label.on-light{fill:#e6efec;stroke:rgba(8,20,26,.65)}
+  }
+  .maphint{margin:10px 2px 0;font-size:.88rem;color:var(--muted)}
+
+  /* ---------- bottom sheet ---------- */
+  .sheet{
+    position:fixed;left:50%;bottom:0;z-index:20;width:min(720px,100%);
+    transform:translate(-50%,110%);visibility:hidden;
+    transition:transform .32s ease,visibility 0s linear .32s;
+    background:var(--panel);color:var(--ink);border:1px solid var(--line);border-bottom:none;
+    border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(23,48,58,.25);
+    max-height:52vh;overflow-y:auto;
+    padding:8px 20px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .sheet.open{transform:translate(-50%,0);visibility:visible;transition:transform .32s ease}
+  @media (prefers-reduced-motion: reduce){ .sheet{transition:none} }
+  body.sheet-open{padding-bottom:calc(46vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .sheet .handle{width:44px;height:5px;border-radius:999px;background:var(--line);margin:4px auto 8px}
+  .sheet .close{
+    position:absolute;top:10px;right:12px;width:44px;height:44px;border-radius:50%;
+    border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:1.1rem;font-weight:900;
+  }
+  .sheet .pref-name{font-family:"Noto Serif TC",serif;font-size:1.9rem;font-weight:900;line-height:1.2;margin:0 48px 0 0}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+  .badge-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-size:.86rem;font-weight:700}
+  .badge-pill.lv4{background:var(--lv4);color:#fff}
+  .badge-pill.lv3{background:var(--lv3);color:#17303a}
+  .badge-pill.ep{background:var(--accent);color:#fff}
+  .badge-pill.wait{background:var(--chip);color:var(--muted);border:1px solid var(--line)}
+  .sheet p{margin:8px 0;color:var(--muted)}
+  .sheet .ep-title{color:var(--ink);font-weight:900;font-size:1.08rem;margin:12px 0 2px}
+  .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .links a{
+    display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:999px;
+    background:var(--lv4);color:#fff;text-decoration:none;font-weight:700;font-size:.86rem;line-height:1.35;
+  }
+  .links a:hover{opacity:.88}
+  .sheet .switch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .sheet .switch .cap{font-size:.86rem;color:var(--muted);font-weight:700}
+  .sheet .switch button{
+    min-height:44px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);
+    background:var(--chip);color:var(--ink);font-weight:700;font-size:.92rem;
+  }
+  .sheet .switch button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+
+  /* ---------- sections ---------- */
+  .section{margin-top:34px}
+  .section .sub{color:var(--muted);margin:-4px 0 14px}
+  .episodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+  .episode{padding:20px}
+  .episode .no{font-family:"Noto Serif TC",serif;font-weight:900;color:var(--accent);font-size:1rem;letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+  .episode .new-tag{background:var(--accent);color:#fff;border-radius:999px;padding:1px 9px;font-size:.7rem;letter-spacing:.06em;font-family:"Noto Sans TC",sans-serif}
+  .episode h3{font-family:"Noto Serif TC",serif;font-size:1.45rem;margin:2px 0 4px;line-height:1.35}
+  .episode .when{color:var(--muted);font-size:.92rem;margin:0}
+  .prefchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{
+    min-height:40px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);
+    background:var(--chip);color:var(--ink);font-weight:700;font-size:.92rem;
+    display:inline-flex;align-items:center;gap:7px;
+  }
+  .chip .dot{width:.62em;height:.62em;border-radius:50% 50% 50% 4px;flex:0 0 auto}
+  .chip .num-badge{width:20px;height:20px;font-size:.72rem}
+  .chip[aria-pressed="true"]{border-color:var(--lv4);box-shadow:inset 0 0 0 1.5px var(--lv4)}
+  .chip.faded{color:var(--muted)}
+  .group{margin-bottom:16px}
+  .group h3{font-size:.95rem;margin:0 0 8px;color:var(--muted);letter-spacing:.08em}
+  .group .prefchips{margin-top:0}
+  /* ---------- 意見與建議 ---------- */
+  .contact-card{padding:22px}
+  .contact-card h2{margin:0 0 6px}
+  .contact-card p{margin:0;color:var(--muted);max-width:42em}
+  .contact-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+  .mail-link{
+    display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:999px;
+    background:var(--lv4);color:#fff;text-decoration:none;font-weight:900;font-size:.98rem;
+    word-break:break-all;box-shadow:var(--shadow);
+  }
+  .mail-link:hover{opacity:.9}
+  .copy-btn{
+    display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;border-radius:999px;
+    border:1px solid var(--line);background:var(--chip);color:var(--ink);font-weight:700;font-size:.95rem;
+  }
+  .copy-btn:hover{border-color:var(--lv4)}
+  .copy-feedback{font-size:.9rem;font-weight:700;color:var(--lv4);min-height:1.4em}
+  @media (prefers-color-scheme: dark){ .copy-feedback{color:var(--lv3)} }
+  footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+  footer p{margin:4px 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <div class="hero">
+    <div>
+      <h1>13 年走遍 47 都道府縣</h1>
+      <p class="intro">Jerry 的日本回憶錄<strong>連載中</strong>——一篇是一趟旅程，縣是標籤，一篇可以涵蓋好幾個縣。地圖上顏色鮮明、帶編號的是已寫的縣，淡色的是還沒寫的，點任一縣看看。</p>
+      <div class="progress-row">
+        <div class="progress-num" id="progress-num"></div>
+        <div class="progress-bar" role="img" id="progress-bar" aria-label=""><i id="progress-fill"></i></div>
+        <a class="latest-btn" id="latest-btn" href="https://facebook.com/100000039265080/posts/pfbid02yVePDD3EcYF5wYmFDKUU3KodxatvTgEBNEpdLTPZdnbjnwinq3hG33xoVR5hewk6l/" target="_blank" rel="noopener"></a>
+      </div>
+      <ul class="hero-legend" aria-label="圖例">
+        <li><span class="swatch lv4"></span>住過<span class="n" id="n-lv4"></span></li>
+        <li><span class="swatch lv3"></span>遊玩過、還沒住過<span class="n" id="n-lv3"></span></li>
+        <li><span class="num-badge">1</span>數字＝篇章編號</li>
+        <li><span class="swatch faded"></span>淡色＝回憶錄待寫<span class="n" id="n-wait"></span></li>
+      </ul>
+    </div>
+    <div class="seal" aria-hidden="true">回憶錄</div>
+  </div>
+
+  <section class="card mapcard" id="mapcard" aria-label="日本 47 都道府縣地圖">
+    <div class="regions" id="regions" role="group" aria-label="八大地方地圖範圍"></div>
+    <div class="sea">
+      <svg class="map" id="map" viewBox="0 0 760 988" role="group" aria-label="可點擊的日本都道府縣地理地圖"></svg>
+    </div>
+    <div class="mapfoot">
+      <p class="maphint">點八大地方按鈕（北海道、東北、關東、中部、近畿、中國、四國、九州・沖繩）放大聚焦該區，其他地區會淡化；點「全國」回到完整地圖。點縣看底部卡片，小縣已擴大觸控範圍。手機單指捲動頁面、雙指縮放地圖，也可用＋／−按鈕。沖繩在左下放大框。</p>
+      <div class="zoomctl">
+        <button type="button" id="zoom-in" aria-label="放大地圖">＋</button>
+        <button type="button" id="zoom-out" aria-label="縮小地圖">−</button>
+        <button type="button" class="reset" id="zoom-reset" aria-label="重設地圖範圍">重設</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="已發布篇章">
+    <h2>已發布篇章</h2>
+    <p class="sub">連載進行中，新篇章發布後會在地圖上逐一加上編號徽章。</p>
+    <div class="episodes" id="episodes"></div>
+  </section>
+
+  <section class="section" aria-label="還沒住過的縣">
+    <h2>還沒住過的 8 縣</h2>
+    <p class="sub">都去玩過、就是還沒在那裡睡過一晚——下一階段日本深度旅遊的現成清單。點縣名，地圖會放大到那一區。</p>
+    <div class="prefchips" id="not-stayed"></div>
+  </section>
+
+  <section class="section" aria-label="全部 47 都道府縣清單">
+    <h2>全部 47 都道府縣</h2>
+    <p class="sub">依八大地方排列，點縣名看等級與所屬篇章，地圖會聚焦到該縣所屬地方。數字徽章是篇章編號，淡色縣名是回憶錄待寫。</p>
+    <div id="all-prefs"></div>
+  </section>
+
+  <section class="section card contact-card" aria-label="意見與建議">
+    <h2>意見與建議</h2>
+    <p>對回憶錄或這個地圖有想法、想看哪個縣的故事、或有日本旅遊的問題，歡迎寫信告訴我。來信會由助理 L 整理後轉交 Jerry，回覆可能需要一點時間。</p>
+    <div class="contact-actions">
+      <a class="mail-link" href="mailto:jerry-muse-0630@muse.ai?subject=47%E9%83%BD%E9%81%93%E5%BA%9C%E7%B8%A3%E5%9B%9E%E6%86%B6%E9%8C%84%E3%83%BB%E6%84%8F%E8%A6%8B%E8%88%87%E5%BB%BA%E8%AD%B0">✉ jerry-muse-0630@muse.ai</a>
+      <button type="button" class="copy-btn" id="copy-mail">複製信箱</button>
+      <span class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <footer>
+    <p>Jerry 的 47 都道府縣回憶錄・連載中</p>
+    <p>地圖輪廓依 <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> 公開領域行政區劃資料重新繪製，沖繩以放大框呈現，縣界為概略示意。</p>
+  </footer>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-label="縣市詳情" aria-hidden="true">
+  <div class="handle" aria-hidden="true"></div>
+  <button type="button" class="close" id="sheet-close" aria-label="關閉卡片">✕</button>
+  <div id="sheet-content" aria-live="polite"></div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   資料區（之後新增篇章，只需往 EPISODES 加一筆）
+   一篇 = 一趟旅程，prefectures 列出該篇涵蓋的所有縣。
+   ============================================================ */
+var EPISODES = [
+  {
+    no: "01",
+    title: "大阪・京都・奈良",
+    when: "2013 年 2 月",
+    note: "第一次日本自助旅行",
+    prefectures: ["大阪", "京都", "奈良"],
+    links: [
+      { label: "Facebook", url: "https://facebook.com/100000039265080/posts/pfbid0pkh2XUG5MjrhfvZymCZLMeVPpvTuTQaoDz9mtoVbJpxvdDdPANVCZJw2WpdgUz1tl/" },
+      { label: "Threads", url: "https://www.threads.com/@jerryliao224/post/Dg2soTIDhwO" },
+      { label: "Instagram", url: "https://www.instagram.com/p/Dg2wqICj2p3/" }
+    ]
+  },
+  {
+    no: "02",
+    title: "北海道",
+    when: "2018 年 12 月",
+    note: "",
+    prefectures: ["北海道"],
+    links: [
+      { label: "Facebook", url: "https://facebook.com/100000039265080/posts/pfbid02yVePDD3EcYF5wYmFDKUU3KodxatvTgEBNEpdLTPZdnbjnwinq3hG33xoVR5hewk6l/" },
+      { label: "Threads", url: "https://www.threads.com/@jerryliao0630/post/DhDLsJlHMZM" },
+      { label: "Instagram", url: "https://www.instagram.com/p/DhDL127EyrW/" }
+    ]
+  }
+];
+
+/* 制縣等級：訪問（等級 3）8 縣，其餘 39 縣皆為宿泊（等級 4）；39×4＋8×3＝180 */
+var LEVEL3 = ["埼玉", "山梨", "京都", "奈良", "三重", "鳥取", "島根", "佐賀"];
+var SCORE = 180;
+
+/* 47 都道府縣地理輪廓（Natural Earth 公開領域資料投影簡化，沖繩移入放大框）
+   name 縣名 / group 地區 / label 標籤座標 / bbox 外框 / d SVG 路徑 */
+var PREFECTURES = [{"name":"北海道","group":"北海道","label":[598.9,132.9],"bbox":[468.5,23.2,744.7,245.6],"d":"M742.5 138.4L744.7 139.6L736.6 142.6L732.3 150.2L722.5 149.9L715.4 152.4L714.7 154.5L716.7 155.0L709.6 156.9L710.0 159.9L705.1 160.4L700.7 156.8L698.3 163.4L686.3 162.7L680.2 159.2L661.4 167.7L648.0 180.7L638.2 196.1L637.5 207.5L633.6 217.2L621.4 207.6L599.9 198.6L587.3 188.5L582.7 187.9L572.2 180.9L564.4 180.0L555.4 182.8L535.9 197.1L534.0 195.5L536.4 194.9L525.4 182.8L515.4 182.0L507.8 189.9L506.4 199.3L517.5 207.6L524.6 206.1L535.8 218.0L545.5 224.1L537.2 228.8L529.3 225.7L524.3 227.0L525.2 223.5L522.3 222.6L519.9 227.5L513.3 230.5L512.4 238.6L505.6 241.3L502.8 245.6L495.0 242.4L493.1 234.7L499.3 223.3L500.1 214.2L484.6 200.0L487.0 179.4L496.1 175.8L501.7 169.5L505.9 172.4L516.3 159.5L508.4 147.9L509.3 141.7L514.8 139.2L528.1 148.7L537.4 146.9L537.9 149.9L544.2 151.7L550.0 148.6L555.2 142.1L555.9 137.3L552.4 131.0L553.8 128.0L551.5 120.8L553.5 116.6L564.6 108.7L565.2 90.3L571.1 73.1L569.4 57.5L561.7 40.1L565.6 27.0L566.8 29.6L572.4 28.5L577.7 23.2L622.4 73.6L640.7 88.2L656.7 95.1L652.5 95.5L654.6 99.2L671.4 98.3L673.7 99.6L670.9 103.6L672.9 104.2L676.8 98.9L682.7 107.6L698.2 109.9L718.1 94.2L724.2 86.6L725.5 91.9L715.7 107.8L712.5 117.5L722.9 139.5L726.4 142.8L720.6 141.6L731.7 146.9L730.8 144.7L734.5 141.2ZM474.3 200.2L470.3 210.5L468.5 204.0ZM551.0 42.0L547.8 45.9L543.4 43.4L542.6 39.9L545.7 37.8Z"},{"name":"青森","group":"東北","label":[521.9,277.1],"bbox":[487.8,238.2,566.3,309.9],"d":"M491.4 298.1L491.3 291.9L487.8 288.4L495.8 279.8L499.1 281.1L504.9 278.3L507.7 265.8L509.7 268.1L511.4 265.9L504.5 260.6L507.6 259.2L508.6 253.0L513.7 257.4L517.5 255.1L521.1 256.8L524.1 275.2L528.3 276.0L530.5 273.6L532.1 266.7L542.4 274.2L546.7 268.0L548.9 258.9L545.8 253.0L543.9 252.3L539.4 257.4L526.8 259.5L532.9 238.2L548.8 248.2L556.8 244.1L553.8 258.6L555.2 282.1L558.1 290.9L566.3 296.9L560.8 301.9L550.0 302.1L537.0 309.9L533.7 308.1L534.6 296.5L531.3 294.5L521.7 299.1L516.6 299.0L511.4 295.3Z"},{"name":"岩手","group":"東北","label":[554.5,337.2],"bbox":[522.2,296.9,583.1,388.6],"d":"M566.3 296.9L573.2 309.1L572.0 311.4L574.8 313.8L573.3 317.5L578.3 323.2L580.4 334.7L578.3 342.3L581.6 340.8L583.1 345.6L578.0 350.4L582.6 350.1L576.0 357.5L579.3 357.6L575.7 360.4L577.8 361.8L574.8 364.1L576.4 366.1L573.3 367.1L576.3 370.0L572.2 370.4L573.8 373.9L568.3 373.3L567.8 378.2L566.8 375.6L558.5 376.0L556.0 385.6L550.8 385.4L546.3 388.6L541.8 384.9L542.5 382.7L526.5 377.9L528.2 372.7L526.1 369.2L528.1 365.9L522.2 354.1L528.9 340.5L527.6 329.9L531.3 327.9L530.7 311.5L533.7 308.1L537.5 309.8L550.0 302.1L560.8 301.9Z"},{"name":"宮城","group":"東北","label":[537.4,405.5],"bbox":[505.4,376.0,566.0,441.7],"d":"M564.5 377.1L566.0 383.3L562.3 381.7L559.4 387.8L561.4 391.3L556.9 393.6L560.0 395.2L557.1 398.5L560.5 401.3L557.2 406.1L560.6 408.5L558.5 409.2L559.6 414.8L555.4 408.8L551.3 407.2L545.7 408.5L544.2 411.9L542.6 409.2L540.3 409.8L533.7 426.6L534.0 435.3L530.7 436.0L530.4 440.2L527.4 441.7L523.8 440.2L521.9 435.6L505.4 431.2L506.0 426.9L513.2 421.1L519.0 404.8L516.8 395.2L519.6 393.7L520.5 388.5L516.8 381.7L529.0 378.2L542.5 382.7L542.7 386.2L546.8 388.6L550.8 385.4L556.0 385.6L558.5 376.0Z"},{"name":"秋田","group":"東北","label":[509.0,330.8],"bbox":[480.8,294.3,535.3,382.1],"d":"M488.7 369.1L495.9 348.0L496.4 336.0L492.4 327.8L483.5 329.0L480.8 321.9L486.1 323.4L492.8 314.5L494.8 302.1L491.4 298.1L511.4 295.3L516.6 299.0L521.7 299.1L530.5 294.3L533.9 295.6L535.3 301.4L529.9 317.7L531.3 327.9L527.6 329.9L528.9 340.5L522.2 354.1L528.1 365.9L526.1 369.2L528.2 372.7L526.5 377.9L517.3 382.1L508.6 375.1Z"},{"name":"山形","group":"東北","label":[495.8,405.5],"bbox":[474.3,369.1,520.5,444.3],"d":"M474.3 399.9L484.0 385.2L488.7 369.1L508.6 375.1L516.8 381.7L520.5 388.5L519.6 393.7L516.8 395.2L519.0 404.8L513.2 421.1L506.0 426.9L503.8 442.9L498.3 444.3L490.9 439.5L481.9 439.0L477.9 435.8L480.3 418.4L484.9 417.9L488.2 413.9L481.3 408.4L480.9 402.6Z"},{"name":"福島","group":"東北","label":[502.8,459.2],"bbox":[457.4,431.2,538.7,494.4],"d":"M534.0 435.3L537.9 444.0L538.7 462.9L535.2 485.1L528.2 491.6L518.4 487.3L518.1 490.7L513.2 494.4L504.0 487.4L501.4 480.1L490.2 475.5L466.2 488.6L460.0 487.1L460.8 475.7L457.4 471.1L458.8 460.7L468.8 456.1L474.5 455.9L473.8 449.6L481.9 439.0L490.9 439.5L498.9 444.3L505.4 441.2L505.4 431.2L521.9 435.6L526.7 441.7L530.4 440.2L531.1 435.6Z"},{"name":"茨城","group":"關東","label":[511.7,513.1],"bbox":[478.9,487.3,530.8,551.7],"d":"M528.2 491.6L518.1 522.0L521.7 536.6L530.8 551.7L517.6 543.3L499.3 545.2L490.9 540.6L485.4 533.1L481.3 532.0L478.9 526.3L484.4 524.6L491.8 517.7L501.6 514.9L505.3 498.5L504.0 487.4L513.2 494.4L518.1 490.7L518.4 487.3Z"},{"name":"栃木","group":"關東","label":[487.0,496.4],"bbox":[463.9,475.8,505.3,526.2],"d":"M469.7 522.8L465.2 516.8L470.0 506.4L463.9 502.5L466.2 488.6L488.9 475.8L498.7 478.0L503.8 483.3L505.3 498.5L501.6 514.9L491.8 517.7L481.0 526.2Z"},{"name":"群馬","group":"關東","label":[446.9,508.8],"bbox":[424.3,481.2,479.7,538.9],"d":"M454.6 481.2L460.0 487.1L466.2 488.6L463.9 502.5L470.0 506.4L465.5 517.9L469.7 522.8L476.8 523.7L479.7 529.1L455.5 522.7L452.1 529.8L437.8 538.9L434.0 535.6L432.1 529.0L434.4 516.6L424.3 513.8L425.0 506.5L429.4 500.1L441.8 496.4L449.1 488.6L449.2 485.1Z"},{"name":"埼玉","group":"關東","label":[458,534],"bbox":[438.4,522.7,488.0,550.7],"d":"M455.5 522.7L479.7 529.1L488.0 543.3L487.9 549.3L468.4 550.7L451.3 543.9L445.0 546.1L438.4 542.9L439.5 536.2L452.1 529.8Z"},{"name":"千葉","group":"關東","label":[508.1,557.6],"bbox":[483.1,533.0,530.9,596.7],"d":"M530.9 551.6L530.9 554.2L522.3 554.1L514.6 560.7L510.4 570.7L510.8 580.7L507.6 584.3L499.6 584.7L493.4 590.2L490.6 596.3L487.0 596.7L483.3 593.7L488.2 591.3L486.0 582.8L488.0 578.0L484.4 574.1L487.1 571.0L489.2 571.6L489.5 568.5L498.2 560.7L493.1 555.2L487.9 557.2L488.3 544.4L483.1 533.0L492.5 541.9L499.3 545.2L517.6 543.3Z"},{"name":"東京","group":"關東","label":[466,555],"bbox":[447.3,543.9,487.9,564.8],"d":"M487.9 557.2L484.7 558.7L483.7 556.0L484.6 563.7L473.9 558.2L470.3 559.0L470.6 564.8L467.9 561.3L452.2 553.7L447.3 546.2L451.3 543.9L468.4 550.7L487.9 549.3Z"},{"name":"神奈川","group":"關東","label":[470.6,577.5],"bbox":[446.6,556.0,484.6,584.3],"d":"M484.6 563.7L478.4 566.8L480.3 568.0L478.1 569.6L478.6 575.2L482.8 577.9L479.4 580.8L480.2 583.7L477.2 584.1L477.6 579.9L474.1 574.7L468.6 574.1L458.6 577.1L457.5 583.9L452.9 584.3L450.0 581.4L450.1 570.7L446.6 569.7L454.6 563.5L455.9 556.0L467.9 561.3L470.6 564.8L470.3 559.0L473.4 558.1Z"},{"name":"新潟","group":"中部","label":[447,456],"bbox":[390.9,399.9,488.2,497.8],"d":"M427.3 425.5L432.4 425.3L429.1 434.3L417.1 440.0L422.3 431.1L417.6 428.9L420.9 420.2L429.7 411.9ZM390.9 484.6L403.1 480.2L411.7 474.1L418.1 473.4L431.3 462.9L439.7 451.1L444.5 438.6L453.6 431.7L460.0 429.8L469.0 421.1L474.3 399.9L480.9 402.6L481.3 408.4L488.2 413.9L485.5 417.5L480.0 419.2L477.3 434.2L481.9 439.0L473.8 449.6L474.5 455.9L468.8 456.1L458.8 460.7L457.4 471.1L460.8 475.7L459.9 486.2L454.1 481.3L449.2 485.1L446.5 492.1L436.8 497.8L436.3 492.2L430.7 482.8L423.3 484.5L418.9 491.4L409.5 493.7L407.1 488.9L401.9 487.7L396.0 495.5L394.4 488.1Z"},{"name":"富山","group":"中部","label":[374,504],"bbox":[354.6,484.6,395.7,522.5],"d":"M366.3 485.7L364.7 492.2L372.9 496.4L378.8 496.1L382.8 487.5L386.0 485.7L390.9 484.6L393.9 487.3L395.7 504.6L388.8 516.9L376.3 512.9L370.7 513.9L362.6 522.5L361.6 519.7L358.0 518.8L354.6 521.5L354.8 498.5L359.9 487.3Z"},{"name":"石川","group":"中部","label":[348,470],"bbox":[331.1,455.4,379.8,533.3],"d":"M366.5 475.1L362.1 478.1L360.3 475.5ZM331.1 521.9L339.8 513.9L354.1 490.3L352.6 476.5L350.2 475.2L353.6 464.0L369.3 457.0L379.1 455.4L379.8 458.8L375.4 460.1L374.3 467.5L369.1 468.0L365.0 473.3L362.3 470.6L359.8 473.9L358.4 479.2L363.6 480.8L366.4 478.0L366.8 485.1L359.9 487.3L354.8 498.5L354.3 519.9L356.5 524.6L352.4 533.3L335.2 528.3Z"},{"name":"福井","group":"中部","label":[322,552],"bbox":[297.5,521.9,355.9,573.5],"d":"M298.8 561.9L302.2 564.7L306.2 562.0L306.0 565.4L310.0 564.4L308.6 560.9L314.1 562.4L313.2 556.6L320.5 557.3L319.4 552.0L322.1 550.0L324.3 555.6L325.6 549.4L319.4 538.8L326.6 523.6L331.1 521.9L335.2 528.3L352.4 533.3L351.4 540.3L355.9 545.4L354.4 548.6L342.2 551.4L335.3 550.2L332.4 556.4L326.8 555.5L327.6 560.5L324.8 563.5L318.3 564.2L316.0 570.7L307.8 573.5L301.4 571.6L297.5 566.9Z"},{"name":"山梨","group":"中部","label":[428,566],"bbox":[414.8,539.6,455.9,582.8],"d":"M423.1 539.6L427.1 543.2L432.2 543.0L434.9 545.2L438.4 542.9L447.3 546.2L455.9 556.0L454.6 563.5L446.4 570.7L437.6 572.4L431.0 568.8L429.5 580.5L427.3 582.8L424.1 581.0L422.3 575.5L417.7 574.9L418.0 563.3L414.8 553.6L416.9 545.4L419.6 545.1Z"},{"name":"長野","group":"中部","label":[408.4,522.6],"bbox":[378.4,482.5,438.4,581.1],"d":"M436.8 497.8L429.1 500.5L423.8 512.0L426.5 515.7L434.1 515.7L432.1 529.0L438.4 542.9L434.4 545.2L423.1 539.6L415.3 548.8L416.0 557.4L412.4 572.0L399.2 580.8L389.2 581.1L387.7 578.5L390.5 570.5L389.7 564.6L383.6 551.7L378.4 548.0L389.3 535.6L387.7 530.9L391.3 520.3L388.8 516.9L395.4 505.4L396.0 495.5L401.9 487.7L407.1 488.9L409.5 493.7L418.9 491.4L423.3 484.5L429.1 482.5L436.3 492.2Z"},{"name":"岐阜","group":"中部","label":[368,540],"bbox":[332.4,512.9,391.3,583.8],"d":"M376.3 512.9L388.8 516.9L391.3 520.3L387.7 530.9L389.3 535.6L378.4 548.0L383.6 551.7L389.7 564.6L390.5 570.5L388.0 576.7L382.6 579.6L377.1 576.8L371.7 578.2L362.4 570.6L354.1 572.5L350.3 583.8L344.1 578.9L338.5 580.4L338.4 566.9L332.4 556.4L334.4 551.1L354.4 548.6L355.9 545.4L351.4 540.3L356.5 524.6L354.6 521.5L358.0 518.8L361.6 519.7L362.6 522.5L370.7 513.9Z"},{"name":"靜岡","group":"中部","label":[421.3,595.2],"bbox":[384.6,557.4,456.7,613.2],"d":"M454.7 585.0L456.7 598.3L450.6 605.7L450.4 610.2L443.6 613.1L439.7 608.0L440.4 592.4L441.4 589.9L446.7 589.6L442.2 584.7L437.6 583.8L431.4 586.1L429.7 592.4L422.8 596.5L422.2 600.7L416.9 606.8L417.6 613.2L406.1 609.3L398.6 610.8L384.6 609.1L385.5 601.6L391.1 597.8L399.2 580.8L412.9 571.3L413.4 561.8L416.0 557.4L417.7 574.9L422.3 575.5L425.6 582.4L429.4 580.8L431.5 568.8L437.6 572.4L450.1 570.7L449.5 580.2Z"},{"name":"愛知","group":"中部","label":[371.0,591.8],"bbox":[350.3,570.6,399.2,614.0],"d":"M384.6 609.1L365.1 614.0L367.6 609.4L369.2 611.5L379.1 606.1L376.5 601.7L372.8 601.7L371.8 604.1L365.2 603.0L362.6 600.4L363.5 595.4L360.8 603.4L363.2 607.7L358.2 605.4L356.8 593.7L359.5 586.5L357.9 589.2L357.1 587.0L357.5 589.5L353.7 589.9L350.3 583.8L354.1 572.5L362.4 570.6L371.7 578.2L377.1 576.8L382.6 579.6L388.0 576.7L389.2 581.1L399.2 580.8L391.1 597.8L385.5 601.6Z"},{"name":"三重","group":"近畿","label":[346,640],"bbox":[314.7,578.9,360.8,662.2],"d":"M353.7 589.9L349.7 592.2L343.7 608.5L345.1 612.8L360.8 621.9L359.9 630.9L355.5 631.6L357.8 628.7L351.6 629.4L351.8 627.2L335.8 635.4L334.6 640.4L330.7 641.2L333.1 646.8L331.3 645.7L331.1 648.6L325.8 651.2L321.0 662.2L314.7 654.0L322.0 645.0L325.5 644.7L326.4 632.3L324.4 624.0L330.4 619.0L323.9 614.9L324.4 609.9L321.4 603.5L324.8 602.1L326.1 598.3L331.7 598.7L337.7 595.3L340.4 584.2L338.5 580.4L344.1 578.9Z"},{"name":"滋賀","group":"近畿","label":[326,566],"bbox":[310.2,555.5,340.4,603.5],"d":"M332.4 556.4L338.4 566.9L337.5 578.8L340.4 584.2L338.9 593.1L334.7 597.8L326.1 598.3L324.8 602.1L321.4 603.5L315.2 597.8L313.8 577.1L310.2 573.1L316.0 570.7L318.3 564.2L320.4 565.4L327.1 561.2L326.8 555.5Z"},{"name":"京都","group":"近畿","label":[296.7,576.1],"bbox":[272.3,549.6,322.6,607.3],"d":"M272.3 555.8L275.0 556.7L287.9 549.6L291.4 555.0L286.3 561.9L288.9 559.3L288.5 562.0L292.6 563.9L291.9 567.2L295.5 565.3L292.7 562.3L298.1 558.7L297.5 566.9L300.5 571.1L310.2 573.1L313.8 577.1L313.3 591.2L315.2 597.8L320.8 601.4L322.6 607.3L310.6 606.1L303.3 594.2L301.4 596.2L292.9 590.5L294.5 585.5L286.8 582.1L284.5 578.0L281.5 578.7L275.4 575.4L275.2 570.8L280.1 570.0L280.1 564.2L274.3 563.6Z"},{"name":"大阪","group":"近畿","label":[295.4,617.4],"bbox":[281.8,591.4,309.0,630.5],"d":"M281.8 629.1L289.2 625.0L295.8 616.1L297.1 596.5L293.8 591.4L301.4 596.2L303.3 594.2L309.0 602.9L305.0 615.4L306.9 624.7L286.3 630.5Z"},{"name":"兵庫","group":"近畿","label":[266,600],"bbox":[246.4,555.0,297.1,635.0],"d":"M278.3 612.4L279.5 614.0L273.7 625.2L276.4 630.7L266.5 635.0L266.3 631.7L263.4 629.7L264.5 627.6ZM250.8 558.9L258.2 555.0L272.3 555.8L274.3 563.6L280.1 564.2L280.1 570.0L275.2 570.8L275.0 575.0L281.5 578.7L284.8 578.1L286.8 582.1L294.9 585.9L292.8 590.1L297.1 596.5L296.8 607.2L289.2 607.5L288.6 610.2L286.2 608.9L280.1 611.6L265.1 603.4L256.2 602.8L253.3 606.1L248.2 607.0L246.4 591.2L252.0 583.7L252.1 578.9L257.0 576.6Z"},{"name":"奈良","group":"近畿","label":[317.1,633.6],"bbox":[301.6,604.3,330.4,654.0],"d":"M322.9 606.7L323.9 614.9L330.4 619.0L324.4 624.0L326.4 632.3L325.7 644.3L322.0 645.0L314.7 654.0L312.0 651.8L304.8 653.0L301.6 641.8L305.8 634.9L308.7 633.8L305.0 615.4L308.6 604.3L314.1 607.5Z"},{"name":"和歌山","group":"近畿","label":[297.7,652.5],"bbox":[280.7,625.2,321.0,675.9],"d":"M321.0 662.2L319.0 668.1L310.9 675.9L311.2 673.3L297.3 669.6L292.3 663.1L295.1 660.8L288.2 657.1L283.3 651.1L280.7 651.8L281.4 646.5L285.1 644.0L282.2 641.6L283.5 637.9L286.4 637.2L281.2 629.9L286.3 630.5L306.1 625.2L308.7 633.8L305.8 634.9L301.6 641.8L304.2 652.0L313.4 652.2Z"},{"name":"鳥取","group":"中國","label":[228.3,572.1],"bbox":[197.4,558.9,257.0,588.6],"d":"M203.0 562.3L203.3 564.5L209.2 566.8L216.9 562.5L236.5 563.3L250.8 558.9L257.0 576.6L254.4 579.5L242.6 582.6L239.9 577.2L234.5 573.7L227.4 578.4L217.4 574.0L213.5 581.7L209.0 582.8L207.4 586.2L203.3 588.6L197.4 587.7L199.0 580.2L204.8 576.0L205.9 568.8L200.6 563.4Z"},{"name":"島根","group":"中國","label":[168,592],"bbox":[134.8,518.8,207.7,628.8],"d":"M134.8 609.0L142.7 606.7L166.4 581.8L176.3 575.4L177.9 570.5L176.2 567.5L190.6 563.4L195.8 558.8L198.7 560.9L206.0 560.6L200.6 563.4L206.0 569.1L204.6 576.8L199.0 580.2L197.4 587.7L185.6 587.3L176.5 597.0L177.6 600.0L159.5 603.0L155.0 607.2L146.5 628.8L138.9 628.3L138.8 622.8L135.0 621.2ZM195.1 530.4L193.8 534.3L189.7 534.0ZM207.7 522.5L206.0 528.8L200.2 526.2L200.9 521.3L204.5 518.8Z"},{"name":"岡山","group":"中國","label":[224,604],"bbox":[203.3,573.7,252.1,622.4],"d":"M248.2 607.0L244.0 606.0L247.1 607.6L241.4 613.1L232.3 613.6L232.6 615.3L237.0 613.9L232.3 620.9L226.2 621.4L223.1 616.8L212.2 622.4L214.4 619.2L211.0 619.8L203.3 588.6L209.0 582.8L213.5 581.7L217.4 574.0L227.4 578.4L234.5 573.7L239.9 577.2L242.6 582.6L252.1 578.9L252.0 583.7L246.4 591.2Z"},{"name":"廣島","group":"中國","label":[182,618],"bbox":[150.6,587.0,211.0,641.4],"d":"M188.5 630.3L188.3 633.3L185.4 633.7ZM211.0 619.8L204.1 627.9L205.5 625.5L202.6 622.3L199.9 630.2L195.2 631.3L195.0 628.2L199.2 626.1L195.9 624.3L194.5 627.4L184.8 628.5L182.1 632.6L177.1 634.5L172.7 634.9L171.1 626.2L165.3 625.6L158.4 632.4L159.2 635.1L154.2 631.9L150.6 618.6L155.0 607.2L159.5 603.0L177.6 600.0L176.5 597.0L185.0 587.7L191.7 587.0L203.3 588.6L205.0 591.4ZM180.6 634.7L180.7 636.7L178.5 635.0ZM172.7 641.4L168.4 640.5L171.7 635.7Z"},{"name":"山口","group":"中國","label":[125.3,634.5],"bbox":[99.7,609.3,169.0,657.8],"d":"M159.2 635.1L158.0 645.9L154.6 648.6L155.8 653.8L151.2 657.3L153.1 652.2L142.4 645.4L139.3 646.9L141.1 643.9L137.6 642.3L131.2 643.3L130.6 646.1L126.5 643.6L124.7 646.4L122.6 646.1L122.5 643.2L116.8 649.4L113.3 649.1L107.2 642.7L102.0 649.9L100.5 648.7L102.1 644.7L99.7 639.2L102.4 635.4L101.0 626.8L107.1 624.7L103.4 622.7L111.4 623.1L113.1 625.4L113.0 622.1L117.8 623.3L115.6 622.7L114.7 625.4L123.5 622.4L132.2 609.4L135.0 609.3L135.0 621.2L138.8 622.8L138.9 628.3L146.5 628.8L151.0 620.6L154.2 631.9ZM159.0 652.4L156.8 649.6L158.5 647.9L162.9 650.9L169.0 648.7L164.9 653.8L162.5 651.6ZM159.3 656.5L160.6 657.8L156.9 657.2Z"},{"name":"德島","group":"四國","label":[247.0,652.0],"bbox":[219.9,632.4,267.4,670.7],"d":"M254.1 634.1L262.9 632.4L260.9 644.8L265.3 648.7L262.9 653.2L267.4 654.2L252.5 664.0L247.8 670.7L243.2 669.5L241.9 663.9L237.6 662.6L235.8 655.5L231.0 656.9L219.9 653.1L220.4 645.4L227.6 640.3L234.3 641.3L242.5 636.8L252.6 636.8Z"},{"name":"香川","group":"四國","label":[236,630],"bbox":[216.0,615.4,254.1,645.4],"d":"M250.9 615.4L250.0 622.0L248.9 620.0L245.6 622.7L245.5 620.3L242.0 619.4L242.6 617.2ZM217.4 644.0L219.8 636.3L216.0 631.3L222.2 632.8L232.3 625.0L238.5 626.5L241.2 624.1L242.2 627.8L244.4 626.1L254.1 634.1L252.1 637.0L242.5 636.8L234.3 641.3L227.6 640.3L220.4 645.4Z"},{"name":"愛媛","group":"四國","label":[188,652],"bbox":[149.2,629.4,219.9,705.1],"d":"M191.9 634.0L190.0 634.6L190.6 631.7L193.2 629.4L194.1 633.3ZM195.9 635.9L192.6 638.9L193.3 635.1ZM176.4 704.2L172.9 702.7L170.5 705.1L169.1 697.1L165.3 698.2L166.4 695.6L169.6 695.6L168.2 693.1L169.9 692.1L165.8 688.3L169.7 690.2L172.4 687.0L169.7 684.4L171.5 682.3L165.1 682.0L166.9 675.3L162.1 674.2L154.4 679.7L149.2 680.5L166.6 670.4L178.0 660.7L179.5 650.5L181.3 650.1L182.0 645.5L188.4 641.6L187.5 638.7L189.4 637.7L197.4 648.9L219.8 644.6L219.9 653.1L199.6 657.6L192.0 673.6L183.7 675.3L186.8 682.2L178.3 692.6L175.5 691.0L177.9 701.3Z"},{"name":"高知","group":"四國","label":[203.3,681.3],"bbox":[175.3,653.2,247.8,714.4],"d":"M247.8 670.7L242.7 686.5L231.8 672.6L223.8 670.3L212.0 674.8L210.9 677.6L203.5 680.6L201.6 690.7L196.1 698.0L192.7 698.0L190.0 709.3L193.1 714.4L188.2 711.3L182.9 713.3L179.5 710.7L175.9 712.7L179.4 704.2L176.4 704.2L177.8 699.2L175.3 691.5L178.3 692.6L186.6 683.0L183.7 675.3L192.0 673.6L199.6 657.6L216.1 653.2L231.0 656.9L235.8 655.5L237.6 662.6L241.9 663.9L243.2 669.5Z"},{"name":"福岡","group":"九州・沖繩","label":[93.1,667.1],"bbox":[64.1,647.1,114.3,700.4],"d":"M64.1 674.6L69.8 670.5L66.5 668.3L71.5 663.4L75.1 668.3L79.4 666.6L79.7 663.2L77.6 664.7L75.2 662.1L79.2 662.7L82.7 659.1L83.6 653.1L92.4 648.7L98.3 648.6L101.2 651.3L106.0 647.1L104.0 655.2L106.0 655.4L109.2 665.0L114.3 666.2L112.1 672.5L104.8 672.5L100.7 676.3L98.6 681.0L98.5 694.9L92.1 691.7L81.0 700.4L77.5 689.6L85.5 681.1L85.2 676.9L80.4 678.4L73.7 674.0Z"},{"name":"佐賀","group":"九州・沖繩","label":[71,689],"bbox":[52.2,669.5,85.7,702.3],"d":"M54.5 681.4L56.1 684.2L56.9 677.8L53.4 674.8L54.7 673.2L57.0 675.4L56.2 669.5L60.0 670.6L62.1 675.1L73.7 674.0L80.4 678.4L84.9 676.6L85.7 678.9L79.0 686.5L77.6 691.6L72.9 689.1L68.0 692.8L71.3 702.3L65.1 700.7L59.3 695.6L59.5 692.2L52.2 684.8Z"},{"name":"長崎","group":"九州・沖繩","label":[44,717],"bbox":[2.2,627.5,78.7,722.6],"d":"M71.3 702.3L67.1 706.0L69.2 707.8L77.2 707.0L78.7 712.9L77.3 717.3L69.7 721.3L68.1 716.4L71.5 712.7L66.6 710.4L60.7 712.0L58.0 717.5L51.3 722.6L56.5 714.2L46.9 703.3L48.8 694.2L52.2 696.7L51.4 699.8L52.5 698.3L54.9 700.4L53.7 706.1L55.9 708.0L57.5 706.0L62.7 707.6L59.6 703.1L60.2 698.4L57.4 695.9L51.6 695.8L52.1 691.8L50.0 690.5L48.2 693.8L47.6 689.0L43.2 687.1L44.4 679.3L48.4 677.8L49.6 680.2L54.2 680.5L52.2 684.8L59.5 692.2L59.3 695.6L65.1 700.7ZM43.4 677.1L40.7 686.1L37.2 689.7L34.2 689.6L34.5 687.8L36.9 688.8L38.5 680.5ZM32.9 630.2L31.3 638.3L26.8 639.5L28.3 627.5ZM14.2 716.9L15.1 718.6L9.9 718.4L9.6 722.4L2.2 720.1L4.8 711.0L6.5 713.1L11.1 710.1ZM17.4 706.1L16.8 709.9L14.3 706.7ZM15.1 709.1L14.3 712.0L12.5 711.3L12.4 708.3Z"},{"name":"熊本","group":"九州・沖繩","label":[77.2,728.9],"bbox":[60.9,689.5,119.6,748.4],"d":"M80.2 725.7L82.7 725.7L78.2 733.1L77.8 730.4L73.0 731.9L72.0 728.7ZM69.5 723.8L71.3 735.0L62.3 743.0L62.9 739.7L60.9 739.7L65.3 736.7L61.7 735.3L62.7 724.5ZM81.8 721.1L81.0 724.3L79.7 721.3ZM69.1 742.3L70.9 743.8L69.0 747.3L67.3 742.9ZM77.4 744.6L82.8 734.6L84.6 735.0L86.3 726.7L88.4 726.0L86.9 723.8L91.4 718.3L81.9 719.7L89.5 714.9L88.1 709.2L81.6 703.4L81.0 700.4L92.1 691.7L105.3 697.5L104.5 691.0L108.2 689.5L111.7 692.5L119.6 708.9L116.1 710.5L105.8 727.0L109.4 736.4L109.2 744.5L97.5 748.4L93.3 748.4L88.0 744.5L80.8 747.2Z"},{"name":"大分","group":"九州・沖繩","label":[128.1,686.8],"bbox":[98.5,662.8,152.4,713.8],"d":"M114.3 666.2L121.5 668.3L128.1 662.8L135.4 664.7L137.6 670.2L136.1 677.2L133.3 676.8L131.4 680.4L127.5 679.7L127.7 684.5L144.6 684.9L140.6 692.4L145.0 692.6L143.6 695.2L147.8 696.0L148.6 694.3L149.2 696.5L145.7 696.8L144.6 700.2L152.4 702.9L148.6 704.5L146.9 708.6L148.6 709.5L143.7 711.0L143.3 713.8L138.5 708.9L135.7 711.9L128.9 713.2L126.3 709.3L120.4 709.5L108.2 689.5L104.5 691.0L105.3 697.5L98.5 694.9L98.6 681.0L100.7 676.3L104.8 672.5L112.1 672.5Z"},{"name":"宮崎","group":"九州・沖繩","label":[120.4,749.8],"bbox":[92.7,708.9,143.3,787.2],"d":"M143.3 713.8L135.1 724.4L137.4 726.7L134.1 727.6L135.4 730.5L132.8 732.4L124.9 759.9L127.1 764.3L125.3 773.8L120.2 787.2L117.1 786.7L112.2 781.8L113.7 775.6L107.7 772.9L104.2 766.2L100.9 764.6L100.2 759.4L92.7 749.7L108.9 744.9L109.4 736.4L105.8 727.0L116.8 709.9L126.3 709.3L128.9 713.2L135.7 711.9L138.5 708.9Z"},{"name":"鹿兒島","group":"九州・沖繩","label":[88,778],"bbox":[47.7,744.5,113.7,807.1],"d":"M53.2 764.1L53.9 767.0L49.4 773.7L47.7 771.7ZM59.7 760.4L57.8 763.5L54.8 761.6L55.8 759.7ZM112.2 781.8L108.1 783.6L106.2 787.7L110.1 789.5L108.9 792.1L111.4 792.2L106.0 795.4L103.1 800.7L90.9 807.1L91.1 803.5L94.6 800.8L96.8 788.7L92.5 777.8L88.0 775.7L92.2 773.8L94.8 777.1L97.5 772.1L96.0 768.9L92.1 768.1L89.0 770.5L84.8 782.8L87.3 790.3L91.0 792.6L90.1 797.2L85.7 798.5L82.0 793.8L72.1 794.0L71.5 789.1L67.7 785.2L72.4 786.7L77.1 774.5L69.9 764.6L70.7 762.2L72.7 763.0L70.0 753.4L71.5 746.8L75.4 747.6L77.4 744.6L80.8 747.2L88.0 744.5L93.3 748.4L100.2 759.4L100.9 764.6L104.2 766.2L107.7 772.9L113.7 775.6Z"},{"name":"沖繩","group":"九州・沖繩","label":[138,914],"bbox":[59.7,866.1,216.5,962.1],"d":"M216.5 876.8L213.6 888.3L199.4 898.1L197.4 905.9L170.0 919.4L176.5 935.1L167.8 934.3L162.3 946.3L167.3 949.8L164.8 955.5L150.9 962.1L149.6 946.5L159.5 933.8L157.7 920.7L180.4 904.7L173.2 897.9L172.5 889.0L189.7 895.0L208.6 866.1ZM70.4 930.1L68.4 935.9L59.7 928.0L66.6 925.7Z"}];
+
+var SUFFIX = { "北海道": "", "東京": "都", "大阪": "府", "京都": "府" };
+/* 八大地方區分（北海道、東北、關東、中部、近畿、中國、四國、九州・沖繩）。
+   地區視圖依該區縣市實際外框裁切（各邊留約 5% 邊距，北海道約 7%），
+   該區填滿畫面約 87–91%，比例隨地區形狀改變，不沿用全國直式比例；
+   九州・沖繩保留沖繩放大框完整入鏡。groups 為聚焦時保持鮮明的地方，其餘縣淡化。 */
+var REGIONS = [
+  { label: "全國", view: [0, 0, 760, 988], groups: null },
+  { label: "北海道", view: [449, 8, 315, 254], groups: ["北海道"] },
+  { label: "東北", view: [451, 225, 138, 282], groups: ["東北"] },
+  { label: "關東", view: [419, 470, 117, 133], groups: ["關東"] },
+  { label: "中部", view: [288, 389, 210, 235], groups: ["中部"] },
+  { label: "近畿", view: [241, 543, 126, 139], groups: ["近畿"] },
+  { label: "中國", view: [92, 512, 173, 153], groups: ["中國"] },
+  { label: "四國", view: [143, 610, 130, 109], groups: ["四國"] },
+  { label: "九州・沖繩", view: [-6, 617, 264, 363], groups: ["九州・沖繩"] }
+];
+var GROUP_ORDER = ["北海道", "東北", "關東", "中部", "近畿", "中國", "四國", "九州・沖繩"];
+var GROUP_REGION = { "北海道": 1, "東北": 2, "關東": 3, "中部": 4, "近畿": 5, "中國": 6, "四國": 7, "九州・沖繩": 8 };
+
+/* ---------- 衍生資料 ---------- */
+var levelOf = {}, prefByName = {}, episodeOf = {};
+PREFECTURES.forEach(function (p) {
+  levelOf[p.name] = LEVEL3.indexOf(p.name) >= 0 ? 3 : 4;
+  prefByName[p.name] = p;
+});
+EPISODES.forEach(function (ep) {
+  ep.prefectures.forEach(function (name) { episodeOf[name] = ep; });
+});
+var litNames = Object.keys(episodeOf);
+var latestEp = EPISODES[EPISODES.length - 1];
+var lv4Count = PREFECTURES.filter(function (p) { return levelOf[p.name] === 4; }).length;
+var lv3Count = PREFECTURES.length - lv4Count;
+function fullName(name) { return name + (SUFFIX[name] !== undefined ? SUFFIX[name] : "縣"); }
+function levelText(name) { return levelOf[name] === 4 ? "宿泊（等級 4）" : "訪問（等級 3）"; }
+
+var SVGNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs) {
+  var n = document.createElementNS(SVGNS, tag);
+  for (var k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+}
+
+/* ---------- 首屏：進度、最新一篇、圖例數字（皆由資料自動計算） ---------- */
+var waitCount = PREFECTURES.length - litNames.length;
+document.getElementById("progress-num").innerHTML =
+  "已寫 " + litNames.length + "／" + PREFECTURES.length + " 縣・" + EPISODES.length + " 篇" +
+  "<small>宿泊 " + lv4Count + " 縣・訪問 " + lv3Count + " 縣・制縣等級總分 " + SCORE + "</small>";
+var progressPct = Math.round(litNames.length / PREFECTURES.length * 100);
+document.getElementById("progress-fill").style.width = progressPct + "%";
+document.getElementById("progress-bar").setAttribute("aria-label",
+  "連載進度：已寫 " + litNames.length + "／" + PREFECTURES.length + " 縣");
+var latestBtn = document.getElementById("latest-btn");
+latestBtn.href = latestEp.links[0].url;
+latestBtn.innerHTML = '<span class="new-tag">NEW</span>讀最新一篇 #' + latestEp.no + " " + latestEp.title;
+document.getElementById("n-lv4").textContent = lv4Count + " 縣";
+document.getElementById("n-lv3").textContent = lv3Count + " 縣";
+document.getElementById("n-wait").textContent = waitCount + " 縣";
+
+/* ---------- 地圖底圖：海面、經緯格線、指北針、沖繩放大框（裝飾，手機隱藏） ---------- */
+var map = document.getElementById("map");
+var defs = el("defs", {});
+var grad = el("linearGradient", { id: "seaGrad", x1: "0", y1: "0", x2: "760", y2: "988", gradientUnits: "userSpaceOnUse" });
+var stop1 = el("stop", { offset: "0" }); stop1.style.stopColor = "var(--sea1)";
+var stop2 = el("stop", { offset: "1" }); stop2.style.stopColor = "var(--sea2)";
+grad.appendChild(stop1); grad.appendChild(stop2); defs.appendChild(grad);
+map.appendChild(defs);
+map.appendChild(el("rect", { x: -600, y: -600, width: 2000, height: 2200, fill: "url(#seaGrad)" }));
+for (var gx = 95; gx < 760; gx += 95) {
+  map.appendChild(el("line", { "class": "decor", x1: gx, y1: -100, x2: gx, y2: 1100, stroke: "var(--muted)", "stroke-width": 1, "stroke-dasharray": "2 7", opacity: .28, "pointer-events": "none" }));
+}
+for (var gy = 95; gy < 988; gy += 95) {
+  map.appendChild(el("line", { "class": "decor", x1: -100, y1: gy, x2: 900, y2: gy, stroke: "var(--muted)", "stroke-width": 1, "stroke-dasharray": "2 7", opacity: .28, "pointer-events": "none" }));
+}
+/* 沖繩放大框（框線在縣形之下、標題在縣形之上） */
+map.appendChild(el("rect", { x: 26, y: 852, width: 224, height: 116, rx: 14, fill: "var(--sea2)", stroke: "var(--muted)", "stroke-width": 1.6, "stroke-dasharray": "7 6", opacity: .9, "pointer-events": "none" }));
+/* 指北針 */
+var compass = el("g", { "class": "decor", "pointer-events": "none", opacity: .85 });
+compass.appendChild(el("circle", { cx: 54, cy: 62, r: 27, fill: "none", stroke: "var(--muted)", "stroke-width": 1.4 }));
+compass.appendChild(el("path", { d: "M54 42 L61 66 L54 60 L47 66 Z", fill: "var(--accent)" }));
+var north = el("text", { x: 54, y: 30, "text-anchor": "middle", "font-size": 17, "font-weight": 900, fill: "var(--muted)" });
+north.textContent = "N";
+compass.appendChild(north);
+map.appendChild(compass);
+
+/* ---------- 47 縣（面積大者先畫、小縣在上層好點） ----------
+   已發布：原色＋篇章編號徽章；未發布：淡化但仍可點。
+   徽章以 counter-scale 保持固定螢幕尺寸，不隨縮放放大。 */
+var prefNodeByName = {};
+var prefPathByName = {};
+var badgeNodes = []; /* {g, name, offsetPx} */
+var labelNodes = []; /* {node, base, targetPx} 縣名固定螢幕尺寸用 */
+var BADGE_OFFSET_PX = { "北海道": [30, -22], "大阪": [-24, 16], "京都": [10, -14], "奈良": [4, 20] };
+var drawOrder = PREFECTURES.slice().sort(function (a, b) {
+  var areaA = (a.bbox[2] - a.bbox[0]) * (a.bbox[3] - a.bbox[1]);
+  var areaB = (b.bbox[2] - b.bbox[0]) * (b.bbox[3] - b.bbox[1]);
+  return areaB - areaA;
+});
+drawOrder.forEach(function (p) {
+  var name = p.name;
+  var ep = episodeOf[name];
+  var g = el("g", { "class": "pref " + (ep ? "published" : "unpublished"), tabindex: "0", role: "button" });
+  g.setAttribute("aria-label", fullName(name) + "，" + levelText(name) +
+    (ep ? "，回憶錄 #" + ep.no + " 已發布" : "，回憶錄待寫"));
+  g.appendChild(el("path", { d: p.d, "class": "halo" }));
+  var body = el("path", { d: p.d, "class": "body",
+    fill: ep ? (levelOf[name] === 4 ? "var(--lv4)" : "var(--lv3)")
+             : (levelOf[name] === 4 ? "var(--lv4-faded)" : "var(--lv3-faded)") });
+  g.appendChild(body);
+  prefPathByName[name] = body;
+  /* 縣形中心點擊區（凹形縣如新潟、石川的中心落在海面時仍可點） */
+  g.appendChild(el("circle", { cx: (p.bbox[0] + p.bbox[2]) / 2, cy: (p.bbox[1] + p.bbox[3]) / 2, r: 15, "class": "hit" }));
+  var area = (p.bbox[2] - p.bbox[0]) * (p.bbox[3] - p.bbox[1]);
+  var fontSize = area > 9000 ? 23 : area > 3500 ? 20 : area > 1800 ? 18 : 16;
+  if (name === "沖繩") fontSize = 20;
+  var text = el("text", { x: p.label[0], y: p.label[1], "font-size": fontSize,
+    "class": "label " + (ep && levelOf[name] === 4 ? "on-dark" : "on-light") });
+  text.textContent = name;
+  g.appendChild(text);
+  labelNodes.push({ node: text, base: fontSize,
+    targetPx: area > 9000 ? 18 : area > 3500 ? 16 : area > 1800 ? 15 : 14 });
+  if (area < 2400) {
+    /* 小縣加大點擊範圍（實際判定以點擊處理的最近重心為準） */
+    g.appendChild(el("circle", { cx: p.label[0], cy: p.label[1], r: 18, "class": "hit" }));
+  }
+  if (ep) {
+    var badge = el("g", { "class": "badge" });
+    if (ep === latestEp) {
+      badge.appendChild(el("circle", { cx: 0, cy: 0, r: 15.5, "class": "pulse-ring" }));
+    }
+    badge.appendChild(el("circle", { cx: 0, cy: 0, r: 11, "class": "badge-circle" }));
+    var num = el("text", { x: 0, y: 0.5, "font-size": 12.5, "class": "badge-num" });
+    num.textContent = String(parseInt(ep.no, 10));
+    badge.appendChild(num);
+    if (ep === latestEp && ep.prefectures[0] === name) {
+      badge.appendChild(el("rect", { x: -19, y: -31, width: 38, height: 17, rx: 8.5, "class": "new-pill" }));
+      var newText = el("text", { x: 0, y: -22, "font-size": 10.5, "class": "new-text" });
+      newText.textContent = "NEW";
+      badge.appendChild(newText);
+    }
+    g.appendChild(badge);
+    badgeNodes.push({ g: badge, name: name, offset: BADGE_OFFSET_PX[name] || [17, -17] });
+  }
+  g.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectPref(name, false); }
+  });
+  map.appendChild(g);
+  prefNodeByName[name] = g;
+});
+/* 旅程虛線：只在選取某篇章時顯示（連接該篇涵蓋縣） */
+var journeyPath = el("path", { d: "", fill: "none", stroke: "var(--accent)", "stroke-width": 2.6,
+  "stroke-linecap": "round", "stroke-dasharray": "0.1 9", opacity: .8,
+  "vector-effect": "non-scaling-stroke", "pointer-events": "none", visibility: "hidden" });
+map.appendChild(journeyPath);
+function updateJourney(ep) {
+  if (!ep || ep.prefectures.length < 2) { journeyPath.setAttribute("visibility", "hidden"); return; }
+  var pts = ep.prefectures.map(function (n) { return prefByName[n].label; });
+  journeyPath.setAttribute("d", "M" + pts.map(function (pt) { return pt[0] + " " + pt[1]; }).join(" L"));
+  journeyPath.setAttribute("visibility", "visible");
+}
+/* 徽章 counter-scale：螢幕上固定約 20px 直徑，縮放時不變大；
+   縣名與縣界線寬同理（八大地方小區放大倍率更高，避免字體爆大互疊），
+   全國視圖則維持原字級上限不放大。 */
+function updateBadges() {
+  var w = map.clientWidth || 760;
+  var unitPerPx = currentView[2] / w;
+  labelNodes.forEach(function (l) {
+    l.node.setAttribute("font-size", Math.min(l.base, l.targetPx * unitPerPx));
+  });
+  map.style.setProperty("--pref-stroke", Math.min(1.7, 1.6 * unitPerPx));
+  map.style.setProperty("--pref-stroke-focus", Math.min(3, 2.6 * unitPerPx));
+  map.style.setProperty("--pref-stroke-ep", Math.min(3.2, 2.8 * unitPerPx));
+  map.style.setProperty("--pref-stroke-sel", Math.min(3.6, 3.2 * unitPerPx));
+  map.style.setProperty("--pref-halo", Math.min(8, 7 * unitPerPx));
+  map.style.setProperty("--label-halo", Math.min(3, 2.6 * unitPerPx));
+  if (typeof insetTitle !== "undefined" && insetTitle) {
+    insetTitle.setAttribute("font-size", Math.min(15, 13 * unitPerPx));
+  }
+  var scale = unitPerPx * (20 / 22);
+  badgeNodes.forEach(function (b) {
+    var label = prefByName[b.name].label;
+    var x = label[0] + b.offset[0] * unitPerPx;
+    var y = label[1] + b.offset[1] * unitPerPx;
+    b.g.setAttribute("transform", "translate(" + x + " " + y + ") scale(" + scale + ")");
+  });
+}
+window.addEventListener("resize", updateBadges);
+
+/* 沖繩放大框標題 */
+var insetTitle = el("text", { x: 40, y: 878, "font-size": 15, "font-weight": 700, fill: "var(--muted)", "pointer-events": "none" });
+insetTitle.textContent = "沖繩・放大框";
+map.appendChild(insetTitle);
+
+/* ---------- 地區放大、縮放、拖拉 ----------
+   手機單指捲動頁面（touch-action:pan-y），雙指縮放地圖；
+   桌機可拖拉平移。另有＋／−／重設按鈕。 */
+var regionsBox = document.getElementById("regions");
+var seaBox = document.querySelector(".sea");
+var currentView = REGIONS[0].view.slice();
+var activeRegionIndex = 0;
+var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var viewAnim = null;
+function applyView() {
+  map.setAttribute("viewBox", currentView.join(" "));
+  /* 直式地區（東北、九州・沖繩）在寬螢幕上限制寬度，
+     避免地圖高度超過全國視圖；手機寬度不受影響 */
+  seaBox.style.maxWidth = Math.round(1080 * currentView[2] / currentView[3]) + "px";
+  updateBadges();
+}
+/* 地區聚焦：該區以外縣淡化；全國（groups 為 null）全部恢復 */
+function applyRegionFocus(i) {
+  activeRegionIndex = i;
+  var groups = REGIONS[i].groups;
+  PREFECTURES.forEach(function (p) {
+    prefNodeByName[p.name].classList.toggle("out-of-region",
+      !!groups && groups.indexOf(p.group) < 0);
+  });
+}
+function setView(target) {
+  if (viewAnim) cancelAnimationFrame(viewAnim);
+  if (reducedMotion) { currentView = target.slice(); applyView(); return; }
+  var from = currentView.slice(), start = null;
+  function step(ts) {
+    if (!start) start = ts;
+    var t = Math.min(1, (ts - start) / 450);
+    var e = 1 - Math.pow(1 - t, 3);
+    currentView = from.map(function (v, i) { return v + (target[i] - v) * e; });
+    applyView();
+    if (t < 1) viewAnim = requestAnimationFrame(step);
+  }
+  viewAnim = requestAnimationFrame(step);
+}
+var regionButtons = [];
+REGIONS.forEach(function (r, i) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.textContent = r.label;
+  b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+  b.addEventListener("click", function () { activateRegion(i); });
+  regionsBox.appendChild(b);
+  regionButtons.push(b);
+});
+function activateRegion(i) {
+  regionButtons.forEach(function (x, j) { x.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+  applyRegionFocus(i);
+  setView(REGIONS[i].view);
+}
+/* 手動縮放／拖拉離開地區預設視圖時，解除聚焦淡化，恢復全部縣顯示 */
+function clearRegionPressed() {
+  regionButtons.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+  if (activeRegionIndex !== 0) applyRegionFocus(0);
+}
+/* 以中心點（SVG 座標）縮放 factor 倍（<1 放大） */
+function zoomAt(cx, cy, factor, animate) {
+  var w = Math.max(60, Math.min(760, currentView[2] * factor));
+  var ratio = w / currentView[2];
+  var h = currentView[3] * ratio;
+  var x = cx - (cx - currentView[0]) * ratio;
+  var y = cy - (cy - currentView[1]) * ratio;
+  if (w >= 759) {
+    if (animate) { activateRegion(0); }
+    else {
+      if (viewAnim) cancelAnimationFrame(viewAnim);
+      regionButtons.forEach(function (x, j) { x.setAttribute("aria-pressed", j === 0 ? "true" : "false"); });
+      applyRegionFocus(0);
+      currentView = REGIONS[0].view.slice(); applyView();
+    }
+    return;
+  }
+  clearRegionPressed();
+  if (animate) setView([x, y, w, h]);
+  else { if (viewAnim) cancelAnimationFrame(viewAnim); currentView = [x, y, w, h]; applyView(); }
+}
+function zoomCenter(factor) {
+  zoomAt(currentView[0] + currentView[2] / 2, currentView[1] + currentView[3] / 2, factor, true);
+}
+document.getElementById("zoom-in").addEventListener("click", function () { zoomCenter(0.7); });
+document.getElementById("zoom-out").addEventListener("click", function () { zoomCenter(1.45); });
+document.getElementById("zoom-reset").addEventListener("click", function () { activateRegion(0); });
+
+function clientToSvg(clientX, clientY) {
+  var r = map.getBoundingClientRect();
+  return [
+    currentView[0] + (clientX - r.left) / r.width * currentView[2],
+    currentView[1] + (clientY - r.top) / r.height * currentView[3]
+  ];
+}
+/* 指標手勢：雙指縮放、桌機拖拉平移、點擊選縣 */
+var pointers = new Map();
+var gestureMoved = false;
+var pinchStart = null;
+var panStart = null;
+map.addEventListener("pointerdown", function (e) {
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+  if (pointers.size === 1) {
+    gestureMoved = false;
+    panStart = { x: e.clientX, y: e.clientY, view: currentView.slice(), type: e.pointerType };
+  } else if (pointers.size === 2) {
+    gestureMoved = true;
+    var pts = Array.from(pointers.values());
+    pinchStart = {
+      dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+      view: currentView.slice()
+    };
+  }
+});
+map.addEventListener("pointermove", function (e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+  if (pointers.size === 2 && pinchStart) {
+    var pts = Array.from(pointers.values());
+    var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    if (dist > 0 && pinchStart.dist > 0) {
+      var mid = clientToSvg((pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2);
+      currentView = pinchStart.view.slice();
+      zoomAt(mid[0], mid[1], pinchStart.dist / dist, false);
+    }
+    e.preventDefault();
+  } else if (pointers.size === 1 && panStart && panStart.type === "mouse") {
+    var dx = e.clientX - panStart.x, dy = e.clientY - panStart.y;
+    if (Math.abs(dx) + Math.abs(dy) > 6) {
+      gestureMoved = true;
+      var r = map.getBoundingClientRect();
+      if (viewAnim) cancelAnimationFrame(viewAnim);
+      currentView = [
+        panStart.view[0] - dx / r.width * panStart.view[2],
+        panStart.view[1] - dy / r.height * panStart.view[3],
+        panStart.view[2], panStart.view[3]
+      ];
+      clearRegionPressed();
+      applyView();
+    }
+  }
+});
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinchStart = null;
+  if (pointers.size === 0) panStart = null;
+}
+map.addEventListener("pointerup", endPointer);
+map.addEventListener("pointercancel", endPointer);
+/* 點擊選縣：小縣擴大觸控熱區（半徑 24px），重疊時取離觸點最近的縣重心；
+   不在熱區內時，以實際縣形判定。 */
+map.addEventListener("click", function (e) {
+  if (gestureMoved) { gestureMoved = false; return; }
+  var pt = clientToSvg(e.clientX, e.clientY);
+  var pxPerUnit = map.clientWidth / currentView[2];
+  var best = null, bestDist = 24; /* px */
+  PREFECTURES.forEach(function (p) {
+    var d = Math.hypot((p.label[0] - pt[0]) * pxPerUnit, (p.label[1] - pt[1]) * pxPerUnit);
+    if (d < bestDist) { bestDist = d; best = p.name; }
+  });
+  if (!best) {
+    var domPt = new DOMPoint(pt[0], pt[1]);
+    for (var i = drawOrder.length - 1; i >= 0; i--) {
+      var path = prefPathByName[drawOrder[i].name];
+      if (path.isPointInPath && path.isPointInPath(domPt)) { best = drawOrder[i].name; break; }
+    }
+  }
+  if (best) selectPref(best, false);
+});
+applyView();
+
+/* ---------- 底部卡片（bottom sheet） ----------
+   點縣先選取高亮，卡片顯示詳情與連結，不直接跳轉。
+   已發布縣連同同篇所有縣一起高亮；卡片可切換同篇縣與相鄰縣。 */
+var sheet = document.getElementById("sheet");
+var sheetContent = document.getElementById("sheet-content");
+var selectedName = null;
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function openSheet() {
+  sheet.classList.add("open");
+  sheet.setAttribute("aria-hidden", "false");
+  document.body.classList.add("sheet-open");
+}
+function closeSheet() {
+  sheet.classList.remove("open");
+  sheet.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("sheet-open");
+}
+document.getElementById("sheet-close").addEventListener("click", closeSheet);
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+
+function selectPref(name, fromList) {
+  selectedName = name;
+  var ep = episodeOf[name];
+  PREFECTURES.forEach(function (p) {
+    var node = prefNodeByName[p.name];
+    node.classList.toggle("selected", p.name === name);
+    node.classList.toggle("episode-active", !!ep && episodeOf[p.name] === ep && p.name !== name);
+  });
+  document.querySelectorAll(".chip[data-pref]").forEach(function (c) {
+    c.setAttribute("aria-pressed", c.getAttribute("data-pref") === name ? "true" : "false");
+  });
+  updateJourney(ep);
+  var idx = PREFECTURES.findIndex(function (p) { return p.name === name; });
+  var prev = PREFECTURES[(idx + PREFECTURES.length - 1) % PREFECTURES.length];
+  var next = PREFECTURES[(idx + 1) % PREFECTURES.length];
+  var html = '<p class="pref-name">' + esc(fullName(name)) + '</p><div class="badges">' +
+    '<span class="badge-pill lv' + levelOf[name] + '">' +
+      (levelOf[name] === 4 ? "住過（宿泊・等級 4）" : "遊玩過、還沒住過（訪問・等級 3）") + "</span>" +
+    (ep ? '<span class="badge-pill ep">回憶錄 #' + ep.no + " 已發布</span>"
+        : '<span class="badge-pill wait">回憶錄待寫</span>') +
+    "</div>";
+  if (ep) {
+    html += '<p class="ep-title">#' + ep.no + " " + esc(ep.title) +
+      (ep === latestEp ? ' <span class="new-tag" style="background:var(--accent);color:#fff;border-radius:999px;padding:1px 9px;font-size:.7rem">NEW</span>' : "") + "</p>" +
+      "<p>" + esc(ep.when) + (ep.note ? "・" + esc(ep.note) : "") +
+      "。這一篇涵蓋 " + ep.prefectures.map(fullName).join("、") + "。</p>" +
+      '<div class="links">' + ep.links.map(function (l) {
+        return '<a href="' + l.url + '" target="_blank" rel="noopener">在 ' + esc(l.label) + " 閱讀這一篇</a>";
+      }).join("") + "</div>";
+  } else {
+    html += "<p>回憶錄待寫，連載進行中——這一縣的故事之後會寫成篇章，在地圖上亮起來並加上編號。</p>" +
+      '<div class="links">' + latestEp.links.map(function (l) {
+        return '<a href="' + l.url + '" target="_blank" rel="noopener">在 ' + esc(l.label) + " 看最新一篇・追蹤連載</a>";
+      }).join("") + "</div>";
+  }
+  html += '<div class="switch">';
+  if (ep && ep.prefectures.length > 1) {
+    html += '<span class="cap">同篇縣市</span>' + ep.prefectures.map(function (n) {
+      return '<button type="button" data-sheet-pref="' + n + '" aria-pressed="' + (n === name) + '">' + esc(n) + "</button>";
+    }).join("");
+  }
+  html += '<span class="cap">相鄰縣</span>' +
+    '<button type="button" data-sheet-pref="' + prev.name + '">← ' + esc(prev.name) + "</button>" +
+    '<button type="button" data-sheet-pref="' + next.name + '">' + esc(next.name) + " →</button>" +
+    "</div>";
+  sheetContent.innerHTML = html;
+  sheetContent.querySelectorAll("[data-sheet-pref]").forEach(function (b) {
+    b.addEventListener("click", function () { selectPref(b.getAttribute("data-sheet-pref"), false); });
+  });
+  openSheet();
+  if (fromList) {
+    activateRegion(GROUP_REGION[prefByName[name].group]);
+    document.getElementById("mapcard").scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth", block: "start"
+    });
+  } else if (activeRegionIndex !== 0 &&
+             REGIONS[activeRegionIndex].groups.indexOf(prefByName[name].group) < 0) {
+    /* 聚焦中點了淡化的其他地區縣（或卡片切換跨區）：聚焦跟著切到該縣所在地區 */
+    activateRegion(GROUP_REGION[prefByName[name].group]);
+  }
+}
+
+/* ---------- 縣名按鈕（清單輔助） ---------- */
+function prefChip(name) {
+  var b = document.createElement("button");
+  b.type = "button";
+  var ep = episodeOf[name];
+  b.className = "chip" + (ep ? "" : " faded");
+  b.setAttribute("data-pref", name);
+  b.setAttribute("aria-pressed", "false");
+  b.innerHTML = '<span class="dot" style="background:var(--lv' + levelOf[name] + (ep ? "" : "-faded") + ')"></span>' +
+    esc(name) + (ep ? '<span class="num-badge">' + parseInt(ep.no, 10) + "</span>" : "");
+  b.addEventListener("click", function () { selectPref(name, true); });
+  return b;
+}
+var notStayed = document.getElementById("not-stayed");
+LEVEL3.slice().sort(function (a, b) {
+  return PREFECTURES.findIndex(function (p) { return p.name === a; }) -
+         PREFECTURES.findIndex(function (p) { return p.name === b; });
+}).forEach(function (name) { notStayed.appendChild(prefChip(name)); });
+
+var allPrefs = document.getElementById("all-prefs");
+GROUP_ORDER.forEach(function (group) {
+  var div = document.createElement("div");
+  div.className = "group";
+  var h = document.createElement("h3");
+  h.textContent = group;
+  div.appendChild(h);
+  var row = document.createElement("div");
+  row.className = "prefchips";
+  PREFECTURES.filter(function (p) { return p.group === group; })
+    .forEach(function (p) { row.appendChild(prefChip(p.name)); });
+  div.appendChild(row);
+  allPrefs.appendChild(div);
+});
+
+/* ---------- 已發布篇章 ---------- */
+var episodesBox = document.getElementById("episodes");
+EPISODES.forEach(function (ep) {
+  var card = document.createElement("article");
+  card.className = "card episode";
+  card.innerHTML = '<div class="no">#' + ep.no +
+    (ep === latestEp ? '<span class="new-tag">NEW 最新一篇</span>' : "") +
+    "</div><h3>" + esc(ep.title) + "</h3>" +
+    '<p class="when">' + esc(ep.when) + (ep.note ? "・" + esc(ep.note) : "") + "</p>";
+  var row = document.createElement("div");
+  row.className = "prefchips";
+  ep.prefectures.forEach(function (name) { row.appendChild(prefChip(name)); });
+  card.appendChild(row);
+  var links = document.createElement("div");
+  links.className = "links";
+  links.innerHTML = ep.links.map(function (l) {
+    return '<a href="' + l.url + '" target="_blank" rel="noopener">在 ' + esc(l.label) + " 閱讀</a>";
+  }).join("");
+  card.appendChild(links);
+  episodesBox.appendChild(card);
+});
+
+/* ---------- 意見與建議：一鍵複製信箱 ---------- */
+(function () {
+  var btn = document.getElementById("copy-mail");
+  var feedback = document.getElementById("copy-feedback");
+  if (!btn || !feedback) return;
+  var timer = null;
+  function show(msg) {
+    feedback.textContent = msg;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () { feedback.textContent = ""; }, 3000);
+  }
+  btn.addEventListener("click", function () {
+    var addr = "jerry-muse-0630@muse.ai";
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = addr;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      show(ok ? "已複製信箱 ✓" : "複製失敗，請長按信箱複製");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(addr).then(function () {
+        show("已複製信箱 ✓");
+      }, fallback);
+    } else {
+      fallback();
+    }
+  });
+})();
+
+/* 深連結 ?ep=1 / ?ep=2：進站直接高亮該篇涵蓋縣並展開卡片 */
+(function () {
+  var epParam = new URLSearchParams(window.location.search).get("ep");
+  if (!epParam) return;
+  var ep = EPISODES.filter(function (e) { return parseInt(e.no, 10) === parseInt(epParam, 10); })[0];
+  if (!ep) return;
+  activateRegion(GROUP_REGION[prefByName[ep.prefectures[0]].group]);
+  selectPref(ep.prefectures[0], false);
+})();
+</script>
+</body>
+</html>
