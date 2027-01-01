@@ -216,6 +216,30 @@
   .copy-btn:hover{border-color:var(--lv4)}
   .copy-feedback{font-size:.9rem;font-weight:700;color:var(--lv4);min-height:1.4em}
   @media (prefers-color-scheme: dark){ .copy-feedback{color:var(--lv3)} }
+  /* ---------- 日本攻略（米白手帳底＋磚紅標籤，與回憶錄深綠區分） ---------- */
+  .guide-section{
+    --guide-bg:#f7efdc; --guide-card:#fffaf0; --guide-line:#e3d3ae; --guide-ink:#3d2c1e; --guide-muted:#7a6650;
+    background:var(--guide-bg);border:1px solid var(--guide-line);border-radius:20px;
+    padding:24px 20px 22px;box-shadow:var(--shadow);
+  }
+  .guide-section h2{color:var(--guide-ink);margin-top:0}
+  .guide-section .sub{color:var(--guide-muted)}
+  .guide-card{background:var(--guide-card);border:1px solid var(--guide-line);border-radius:16px;padding:20px}
+  .guide-tag{
+    display:inline-block;background:var(--accent);color:#fff;border-radius:999px;
+    padding:2px 12px;font-size:.82rem;font-weight:900;letter-spacing:.06em;
+  }
+  .guide-card h3{font-family:"Noto Serif TC",serif;font-size:1.35rem;line-height:1.4;margin:10px 0 6px;color:var(--guide-ink)}
+  .guide-card p{margin:0;color:var(--guide-muted)}
+  .guide-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .guide-links a{
+    display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;
+    background:var(--lv4);color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;
+  }
+  .guide-links a:hover{opacity:.88}
+  @media (prefers-color-scheme: dark){
+    .guide-section{--guide-bg:#2b2115;--guide-card:#382b1a;--guide-line:#57432a;--guide-ink:#f3e8d2;--guide-muted:#c9b48f}
+  }
   footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
   footer p{margin:4px 0}
 </style>
@@ -263,19 +287,20 @@
     <div class="episodes" id="episodes"></div>
   </section>
 
-  <section class="section" aria-label="日本攻略">
+  <section class="section guide-section" aria-label="日本攻略">
     <h2>日本攻略</h2>
-    <p class="sub">親身驗證的決策圖卡與短影音，傳給旅伴、出發前收藏。</p>
+    <p class="sub">回憶錄之外，走遍 47 縣累積的實用經驗——圖卡快速看、影片慢慢看，挑你習慣的平台。</p>
     <div class="episodes">
-      <article class="ep-card">
-        <h3>日本話題 #01｜日本居酒屋第一次去要注意什麼？5 條潛規則一次懂</h3>
-        <p>お通し是入場費 ¥300–600／人，不能退。別讓店員和同桌的人尷尬。</p>
-        <p>
-          <a href="https://www.facebook.com/permalink.php?story_fbid=122107275789595652&id=61597869572407" target="_blank" rel="noopener">Facebook 圖卡</a>・
-          <a href="https://www.instagram.com/p/Dho6X1jj0Y-/" target="_blank" rel="noopener">Instagram 圖卡</a>・
-          <a href="https://www.instagram.com/reel/Dho6Z3gv4w5/" target="_blank" rel="noopener">Instagram 影片</a>・
+      <article class="guide-card">
+        <span class="guide-tag">日本話題 #01</span>
+        <h3>日本居酒屋第一次去要注意什麼？5 條潛規則一次懂</h3>
+        <p>第一次走進日本居酒屋，先懂這 5 條潛規則，點餐、乾杯都不失禮。お通し是入場費 ¥300–600／人，不能退。</p>
+        <div class="guide-links">
+          <a href="https://www.facebook.com/permalink.php?story_fbid=122107275789595652&id=61597869572407" target="_blank" rel="noopener">Facebook・圖卡</a>
+          <a href="https://www.instagram.com/p/Dho6X1jj0Y-/" target="_blank" rel="noopener">Instagram・圖卡</a>
+          <a href="https://www.instagram.com/reel/Dho6Z3gv4w5/" target="_blank" rel="noopener">Instagram・影片</a>
           <a href="https://www.threads.com/@jerry47japan/post/Dho6bwnD36D" target="_blank" rel="noopener">Threads</a>
-        </p>
+        </div>
       </article>
     </div>
   </section>
